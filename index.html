@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dcom Exp codes - MATLAB</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; line-height:1.6; padding:24px; background:#f7f7fb; color:#111; }
+h1,h2 { color:#0b5; }
+pre { background:#0f172a; color:#e6eef8; padding:16px; border-radius:8px; overflow:auto; }
+.container { max-width:900px; margin:0 auto; }
+.card { background:white; padding:18px; border-radius:12px; box-shadow: 0 6px 18px rgba(11,15,30,0.06); margin-bottom:18px; }
+.note { font-size:0.9rem; color:#334155; }
+.header-meta { font-size:0.9rem; color:#64748b; margin-bottom:12px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="card">
+    <h1>Dcom Exp codes</h1>
+    <div class="header-meta">Source: uploaded file (Dcom Exp codes.pdf). Code formatted into an HTML page for easy sharing. (Contains MATLAB code for experiments 1–4 and others.)</div>
+    <p class="note">You can share this single HTML file with friends — they can open it in any browser. For a public web page, see the instructions below (GitHub Pages / Netlify).</p>
+  </div>
+
+  <div class="card">
+    <h2>Experiment 1 — Shannon Fano code (MATLAB)</h2>
+    <pre><code>clc; 
+clear all; 
+close all; 
+m=input('enter the no. of messages ensambles:'); 
+z=[]; 
+h=0;1=0; 
+display('enter the probabilities in descending order'); 
+for i=1:m 
+    fprintf('ensemble%d
+',i); 
+    p(i)=input(''); 
+end 
+
+%Finding each alpha values 
+a(1)=0; 
+for j = 2:m; 
+    a(j)=a(j-1)+p(j-1); 
+end 
+fprintf('
+ Alpha Matrix'); 
+display(a); 
+
+%Finding each code length 
+for i=1:m 
+    n(i)=ceil(-1*(log2(p(i)))); 
+end 
+fprintf('
+code length matrix'); 
+display(n); 
+
+%computing each code 
+for i=1:m 
+    int=a(i); 
+for j=1:n(i) 
+    frac=int*2; 
+    c=floor(frac); 
+    frac=frac-c; 
+    z=[z c]; 
+    int=frac; 
+end 
+ fprintf('codeword%d',i); 
+  display(z); 
+  z=[]; 
+end 
+
+ %computing Avg. code length and entropy 
+fprintf('Avg. code length'); 
+for i=1:m 
+    x=p(i)*n(i); 
+    l=l+x; 
+    x=p(i)*log2(1/p(i)); 
+    h=h+x; 
+end 
+display(l); 
+fprintf('entropy'); 
+display(h); 
+
+ %computing efficiency 
+fprintf('efficiency'); 
+display(100*h/l); 
+fprintf('redundancy'); 
+display(100-(100*h/l));</code></pre>
+  </div>
+
+  <div class="card">
+    <h2>Experiment 2 — Huffman code (MATLAB)</h2>
+    <pre><code>clear all; 
+close all; 
+symbols = [1:7]; 
+prob = [0.25, 0.25, 0.125, 0.125, 0.125, 0.0625, 0.0625]; 
+[dict,avglen]=huffmandict(symbols, prob, 2, 'min'); 
+dict(:,2)=cellfun(@num2str,dict(:,2),'UniFormOutput' , false); 
+
+display(dict); 
+display(avglen); 
+entropy = 0; 
+for i = 1:length(prob) 
+    entropy = entropy + (prob(i) * (log2(1/prob(i)))); 
+end 
+display('entropy:'); 
+display(entropy); 
+display('avglen or hcap:'); 
+display(avglen); 
+display('efficiency'); 
+display(100 * (entropy/avglen));</code></pre>
+  </div>
+
+  <div class="card">
+    <h2>Experiment 3 — (Hamming codes example)</h2>
+    <pre><code>clc; 
+clear all; 
+close all; 
+disp('Parity Matrix'); 
+P = [1 0 1; 0 1 1; 1 0 1; 1 1 1] 
+disp('Generator Matrix'); 
+G = [eye(4), P] 
+disp('data'); 
+D = [1 0 1 0] 
+disp('code'); 
+C = mod(D * G, 2) 
+
+disp('Error pattern'); 
+E = [0 0 0 0 0 0 0] 
+disp('Received code'); 
+R = mod(C + E, 2) 
+
+disp('H Transpose'); 
+HT = [P; eye(3)]; 
+
+disp('Syndrome'); 
+S = mod(R * HT, 2) 
+
+if S == 0 
+    disp('There is no Error'); 
+    disp('Receiver Data'); 
+    D_Rx = C(1:4) 
+else 
+    disp('There is Error'); 
+    [tf, index] = ismember(S, HT', 'rows'); 
+    disp('Location of index bit'); 
+    index 
+    disp('Error'); 
+    Error = zeros(1,7); 
+    Error(index) = 1 
+    disp('Corrected R'); 
+    Corrected_R = mod(R + Error, 2) 
+    disp('Received Code'); 
+    D_Rx = Corrected_R(1:4); 
+end</code></pre>
+  </div>
+
+  <div class="card">
+    <h2>Experiment 4 — Convolutional encoder example (MATLAB)</h2>
+    <pre><code>clc; clear all; close all; 
+ % Parameters 
+ n = 7; % Total length of input + padding 
+ K = 4;   % Data bits length 
+ m = n - K; % Number of memory bits 
+ fprintf('n = %d
+', n); 
+ fprintf('k = %d
+', K); 
+ fprintf('m = %d
+', m); 
+ fprintf('The Generator Polynomial is x^3 + x^2 + 1
+'); 
+ g0 = 1; g1 = 0; g2 = 1; g3 = 1; 
+ fprintf('Hence g0= %d; g1= %d; g2= %d; g3= %d
+', g0, g1, g2, g3); 
+ % Input data 
+ D = input('Enter the data (binary vector): '); 
+ % Padding data with zeros for memory bits 
+ D_pad = [D, zeros(1, m)]; 
+ fprintf('Padded data = '); 
+ disp(D_pad); 
+ % Initialize shift registers 
+ S0 = 0; S1 = 0; S2 = 0; 
+ fprintf('--------------------
+'); 
+ fprintf('d  S2  S1  S0 \n'); 
+ fprintf('--------------------\n'); 
+ % Encoding loop 
+ for i = 1:length(D_pad) 
+ S0_old = S0; 
+ S1_old = S1; 
+ S2_old = S2; 
+ S0 = xor(D_pad(i), S2_old);             
+ S1 = xor(g1 & S2_old, S0_old);          
+ S2 = xor(g2 & S2_old, S1_old);          
+ fprintf(' %d   %d   %d   %d \n', D_pad(i), S2, S1, S0); 
+ end 
+ fprintf('---------------------\n\n'); 
+ % Parity bits output 
+ p = [S2, S1, S0]; 
+ fprintf('Parity Bits = '); 
+ disp(p); 
+ %Codeword  
+ c=[D,p]; 
+ disp('Code Bits ='); 
+ disp(c);</code></pre>
+  </div>
+
+  <div class="card">
+    <h2>Notes & next steps</h2>
+    <ul>
+      <li>Source file: Dcom Exp codes.pdf. fileciteturn0file0</li>
+      <li>If you want this as multiple separate .m files (one per experiment) I can generate them too and provide download links.</li>
+      <li>To publish publicly: push this HTML (or .m files) to a GitHub repo and enable GitHub Pages, or drag the files into Netlify/ Vercel for instant hosting. If you'd like, I can provide step-by-step commands for either.</li>
+    </ul>
+  </div>
+</div>
+</body>
+</html>
